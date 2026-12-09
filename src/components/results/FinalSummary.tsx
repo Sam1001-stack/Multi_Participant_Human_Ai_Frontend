@@ -26,7 +26,7 @@ export function FinalSummary({ decisionMaker, selfName }: FinalSummaryProps) {
         <p className="text-lg font-medium">No Decision Maker was selected</p>
       )}
       <p className="max-w-md text-sm leading-relaxed text-muted-foreground text-pretty">
-        Thank you for taking part. Your responses have been recorded. You may now close this window.
+        Thank you for taking part. Your responses have been recorded. Use the button below to leave and return to the start page.
       </p>
     </section>
   )

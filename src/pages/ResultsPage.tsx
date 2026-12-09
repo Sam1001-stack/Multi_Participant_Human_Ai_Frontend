@@ -1,13 +1,17 @@
 import { Loader2 } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { LoadingScreen } from '@/components/common/StateScreens'
 import { PageHeading } from '@/components/common/PageHeading'
 import { RoundIndicator } from '@/components/experiment/RoundIndicator'
 import { FinalSummary } from '@/components/results/FinalSummary'
 import { RoundResultCard } from '@/components/results/RoundResultCard'
+import { Button } from '@/components/ui/button'
 import { useExperiment } from '@/hooks/useExperiment'
+import { routes } from '@/lib/routes'
 
 export function ResultsPage() {
-  const { session, identity, results } = useExperiment()
+  const navigate = useNavigate()
+  const { session, identity, results, leave } = useExperiment()
   if (!session || !identity) return null
   if (!results) return <LoadingScreen label="Loading results…" />
   // The completion event can arrive before the refetched results that carry the final Decision Maker.
@@ -17,6 +21,11 @@ export function ResultsPage() {
 
   const completed = results.completed
   const rounds = [...results.rounds].sort((a, b) => a.round - b.round)
+
+  function handleReturnHome() {
+    leave()
+    navigate(routes.welcome, { replace: true })
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 py-6 md:py-10">
@@ -45,6 +54,17 @@ export function ResultsPage() {
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           Waiting for the next round to start…
         </p>
+      )}
+
+      {completed && (
+        <div className="flex flex-col items-start gap-2 border-t pt-6">
+          <Button type="button" size="lg" className="h-11 px-6" onClick={handleReturnHome}>
+            Close and return to start
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Clears this session and browser storage, then returns to the welcome page.
+          </p>
+        </div>
       )}
     </div>
   )

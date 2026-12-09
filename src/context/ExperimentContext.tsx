@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useReducer, useRef, typ
 import { config } from '@/config'
 import { experimentReducer, initialState, type ExperimentState } from '@/context/experimentReducer'
 import { useWebSocket } from '@/hooks/useWebSocket'
+import { clearBrowserStorage } from '@/lib/clear-browser-storage'
 import { clearIdentity, loadIdentity, saveIdentity } from '@/lib/identity-storage'
 import { api, ApiError } from '@/services/api'
 import type { ConnectionStatus, ServerEvent } from '@/types/experiment'
@@ -187,7 +188,10 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(() => {
     clearIdentity()
+    void clearBrowserStorage()
     restoredFor.current = null
+    votingRef.current = false
+    sendingRef.current = false
     dispatch({ type: 'reset' })
   }, [])
 

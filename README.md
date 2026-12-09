@@ -4,6 +4,16 @@ React frontend for a 3-participant group decision-making experiment (MPIB / Cent
 
 Participants only ever see neutral labels (**Player A / B / C**). Human vs AI types are never shown.
 
+## Live demo
+
+| Service | URL |
+| --- | --- |
+| Frontend | https://multi-participant-human-ai-frontend.vercel.app |
+| Backend API | https://multi-participant-human-ai-backend.vercel.app |
+| Backend status | https://multi-participant-human-ai-backend.vercel.app/status |
+
+The production build points `VITE_API_BASE_URL` / `VITE_WS_BASE_URL` at the live backend.
+
 ## Stack
 
 - React + TypeScript + Vite

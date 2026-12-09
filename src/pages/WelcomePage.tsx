@@ -1,9 +1,10 @@
 import { Loader2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { InstructionList, ObjectiveNote } from '@/components/experiment/ExperimentInfo'
 import { Button } from '@/components/ui/button'
 import { config } from '@/config'
 import { useExperiment } from '@/hooks/useExperiment'
+import { api } from '@/services/api'
 
 export function WelcomePage() {
   const { join } = useExperiment()
@@ -11,6 +12,25 @@ export function WelcomePage() {
   const [agreed, setAgreed] = useState(false)
   const [joining, setJoining] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [discussionRounds, setDiscussionRounds] = useState(2)
+  const [roundDurationSeconds, setRoundDurationSeconds] = useState(60)
+
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getPublicConfig()
+      .then((publicConfig) => {
+        if (cancelled) return
+        setDiscussionRounds(publicConfig.discussion_rounds)
+        setRoundDurationSeconds(publicConfig.round_duration_seconds)
+      })
+      .catch(() => {
+        // Keep assessment defaults (~2 rounds, ~1 minute) if config is unreachable.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -42,7 +62,10 @@ export function WelcomePage() {
         <h2 id="how-heading" className="text-sm font-semibold">
           How it works
         </h2>
-        <InstructionList />
+        <InstructionList
+          discussionRounds={discussionRounds}
+          roundDurationSeconds={roundDurationSeconds}
+        />
       </section>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">

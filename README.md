@@ -86,13 +86,23 @@ The mock lives in `src/mocks/mockServer.ts` and is development-only. Real experi
 
 ## App flow
 
-1. Welcome / Join  
-2. Waiting room  
-3. Discussion (2 rounds, backend timer)  
-4. Voting  
-5. Round results → next round or final results  
+1. Welcome / Join (consent + optional Session ID)  
+2. Waiting room (human slots only; AI seats stay hidden)  
+3. Discussion (2 rounds, ~60s each — duration comes from backend `/api/config`)  
+4. Voting (self-vote blocked by default)  
+5. Round results → next round or final Decision Maker  
 
 Backend status is authoritative. The frontend never decides when rounds start or end.
+
+## Key design decisions / trade-offs
+
+- **Adapters over UI rewrite** — `src/services/adapters.ts` normalizes FastAPI payloads into existing UI types to stay within assessment scope.
+- **Display-only countdown** — when the timer hits zero the UI shows “Ending…”, but only backend `round_ended` / `voting_started` advances the phase.
+- **Blind condition** — UI never renders participant types; waiting progress uses `human_slots_filled / human_slots_required`.
+- **Chat** — real mode posts via REST and listens on WebSocket; mock mode can still use WS `send_message` for UI-only demos.
+- **Identity** — tab-scoped `sessionStorage` so multiple humans can join from one browser.
+
+See also `ai_prompts.md` for the AI-assisted development log required by the assessment.
 
 ## Project layout
 

@@ -15,17 +15,37 @@ export function ObjectiveNote() {
   )
 }
 
-const STEPS = [
-  'You will be grouped with two other participants. Everyone appears only as Player A, B, or C.',
-  'There are two rounds. Each round starts with a timed group discussion of about 60 seconds.',
-  'After each discussion, cast one private vote for the participant you think should be the Decision Maker.',
-  'Results are shown after each round. The outcome of the second round decides the final Decision Maker.',
-]
+export interface InstructionListProps {
+  discussionRounds?: number
+  roundDurationSeconds?: number
+}
 
-export function InstructionList() {
+function formatDuration(seconds: number): string {
+  if (seconds >= 60 && seconds % 60 === 0) {
+    const minutes = seconds / 60
+    return minutes === 1 ? 'about 1 minute' : `about ${minutes} minutes`
+  }
+  if (seconds >= 60) {
+    const minutes = Math.round(seconds / 60)
+    return minutes === 1 ? 'about 1 minute' : `about ${minutes} minutes`
+  }
+  return `about ${seconds} seconds`
+}
+
+export function InstructionList({
+  discussionRounds = 2,
+  roundDurationSeconds = 60,
+}: InstructionListProps) {
+  const steps = [
+    'You will be grouped with two other participants. Everyone appears only as Player A, B, or C.',
+    `There are ${discussionRounds} rounds. Each round starts with a timed group discussion of ${formatDuration(roundDurationSeconds)}.`,
+    'After each discussion, cast one private vote for the participant you think should be the Decision Maker.',
+    'Results are shown after each round. The outcome of the second round decides the final Decision Maker.',
+  ]
+
   return (
     <ol className="flex flex-col gap-3">
-      {STEPS.map((step, index) => (
+      {steps.map((step, index) => (
         <li key={step} className="flex gap-3 text-sm leading-relaxed">
           <span className="font-mono text-xs leading-6 text-muted-foreground" aria-hidden="true">
             {index + 1}.

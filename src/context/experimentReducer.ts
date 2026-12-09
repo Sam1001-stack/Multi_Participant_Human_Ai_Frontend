@@ -49,11 +49,25 @@ export type Action =
   | { type: 'results_loaded'; results: ResultsResponse }
   | { type: 'fatal'; kind: FatalKind; message: string }
   | { type: 'notice'; message: string | null }
+  | { type: 'drop_message'; id: string }
   | { type: 'reset' }
 
 function mergeMessages(existing: ChatMessage[], incoming: ChatMessage[]) {
-  const seen = new Set(existing.map((m) => m.id))
-  return [...existing, ...incoming.filter((m) => !seen.has(m.id))]
+  let next = [...existing]
+  for (const msg of incoming) {
+    if (next.some((m) => m.id === msg.id)) continue
+    // Replace optimistic local bubbles when the server/WS echo arrives.
+    next = next.filter(
+      (m) =>
+        !(
+          m.id.startsWith('local-') &&
+          m.sender === msg.sender &&
+          m.message === msg.message
+        ),
+    )
+    next.push(msg)
+  }
+  return next
 }
 
 function applySnapshot(state: ExperimentState, session: SessionInfo): ExperimentState {
@@ -208,6 +222,8 @@ export function experimentReducer(state: ExperimentState, action: Action): Exper
       return { ...state, fatal: { kind: action.kind, message: action.message }, bootstrapping: false }
     case 'notice':
       return { ...state, notice: action.message }
+    case 'drop_message':
+      return { ...state, messages: state.messages.filter((m) => m.id !== action.id) }
     case 'reset':
       return initialState
     default:

@@ -76,7 +76,7 @@ export function DiscussionPage() {
         </aside>
         <section
           aria-label="Discussion"
-          className="flex h-[calc(100dvh-21rem)] min-h-80 flex-col overflow-hidden rounded-lg border bg-background lg:h-[min(60vh,560px)]"
+          className="flex h-[calc(100dvh-21rem)] min-h-80 min-w-0 flex-col overflow-hidden rounded-lg border bg-[#E5DDD5] lg:h-[min(65vh,640px)]"
         >
           <MessageList messages={messages} selfName={identity.displayName} />
           <MessageInput disabled={disabled} disabledReason={disabledReason} onSend={sendMessage} />

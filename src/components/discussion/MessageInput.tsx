@@ -37,7 +37,7 @@ export function MessageInput({ disabled, disabledReason, onSend }: MessageInputP
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 border-t bg-card p-3 md:p-4">
+    <form onSubmit={handleSubmit} className="flex shrink-0 flex-col gap-2 border-t bg-card p-3 md:p-4">
       <div className="flex items-end gap-2">
         <label htmlFor="message" className="sr-only">
           Message

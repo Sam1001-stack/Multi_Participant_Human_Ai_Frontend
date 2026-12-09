@@ -25,6 +25,13 @@ export function ResultsPage() {
   function handleReturnHome() {
     leave()
     navigate(routes.welcome, { replace: true })
+    // Extra pass in case async storage clear races with navigation.
+    try {
+      sessionStorage.clear()
+      localStorage.clear()
+    } catch {
+      // Ignore blocked storage.
+    }
   }
 
   return (

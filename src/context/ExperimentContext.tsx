@@ -139,11 +139,29 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
         return send({ type: 'send_message', payload: { message } })
       }
 
+      // Show the bubble immediately; WS/server echo replaces the local id when it arrives.
+      const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      dispatch({
+        type: 'server_event',
+        event: {
+          type: 'new_message',
+          payload: {
+            id: localId,
+            sender: identity.displayName,
+            message,
+            timestamp: new Date().toISOString(),
+          },
+        },
+      })
+
       // Real backend accepts discussion messages over REST and broadcasts via WebSocket.
       sendingRef.current = true
       void api
         .postMessage(identity.sessionId, identity.participantId, message)
-        .catch((error) => handleApiFailure(error))
+        .catch((error) => {
+          dispatch({ type: 'drop_message', id: localId })
+          handleApiFailure(error)
+        })
         .finally(() => {
           sendingRef.current = false
         })
@@ -188,11 +206,12 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(() => {
     clearIdentity()
-    void clearBrowserStorage()
     restoredFor.current = null
     votingRef.current = false
     sendingRef.current = false
     dispatch({ type: 'reset' })
+    // Clear session/local/cache/IndexedDB so the next visit is a clean welcome state.
+    void clearBrowserStorage()
   }, [])
 
   const dismissNotice = useCallback(() => dispatch({ type: 'notice', message: null }), [])
